@@ -5,10 +5,12 @@ public final class Player implements GameEntity {
 
     private PolarPosition position;
     private int health;
+    private final int initialHealth;
 
     public Player(double initialAngle, int health) {
         this.position = new PolarPosition(ORBIT_RADIUS, initialAngle);
         this.health = health;
+        this.initialHealth = health;
     }
 
     @Override
@@ -39,5 +41,10 @@ public final class Player implements GameEntity {
 
     public int getHealth() {
         return health;
+    }
+
+    public void reset(double initialAngle) {
+        this.position = new PolarPosition(ORBIT_RADIUS, initialAngle);
+        this.health = initialHealth;
     }
 }

@@ -28,6 +28,9 @@ public class GameEngine {
     private WavesConfig waves;
     private int waveIndex;
     private int spawnedInWave;
+    private GameState state = new PlayingState();
+    private int bestScore;
+    private boolean quitRequested;
 
     public GameEngine(Player player) {
         this(player, new Random(), new GameConfig());
@@ -77,6 +80,7 @@ public class GameEngine {
         player.takeDamage();
         if (!player.isAlive()) {
             gameOver = true;
+            setState(new GameOverState());
         }
     }
 
@@ -85,7 +89,7 @@ public class GameEngine {
     }
 
     public void tick(double delta) {
-        if (gameOver) {
+        if (gameOver || !state.shouldTick()) {
             return;
         }
 
@@ -248,4 +252,49 @@ public class GameEngine {
             spawnedInWave = 0;
         }
     }
+
+    public GameState getState() {
+        return state;
+    }
+
+    public void setState(GameState newState) {
+        this.state = newState;
+        this.state.onEnter(this);
+    }
+
+    public void handleInput(GameCommand cmd) {
+        state.handleInput(cmd, this);
+    }
+
+    public int getBestScore() {
+        return bestScore;
+    }
+
+    public void updateBestScore() {
+        if (score > bestScore) {
+            bestScore = score;
+        }
+    }
+
+    public boolean isQuitRequested() {
+        return quitRequested;
+    }
+
+    public void requestQuit() {
+        this.quitRequested = true;
+    }
+
+    public void reset() {
+        this.score = 0;
+        this.superCharge = 0;
+        this.spawnTimer = 0.0;
+        this.waveIndex = 0;
+        this.spawnedInWave = 0;
+        this.gameOver = false;
+        this.weapon = WeaponType.SIMPLE;
+        this.player.reset(0.0);
+        this.entities.clear();
+        this.entities.add(player);
+    }
+
 }
