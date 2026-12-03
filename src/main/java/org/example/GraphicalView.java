@@ -52,6 +52,7 @@ public class GraphicalView extends Pane implements GameView {
                 case Player p -> drawPlayer(gc, x, y, pos.angle());
                 case Enemy e -> drawEnemy(gc, x, y, e);
                 case Projectile proj -> drawProjectile(gc, x, y);
+                case Explosion e -> { }
             }
         }
 

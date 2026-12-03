@@ -4,6 +4,9 @@ import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import java.nio.file.Path;
+import java.util.Random;
+
 
 public class GameApp extends Application {
 
@@ -17,7 +20,9 @@ public class GameApp extends Application {
     @Override
     public void start(Stage stage) {
         Player player = new Player(0.0, 3);
-        engine = new GameEngine(player);
+        GameConfig cfg = ConfigLoader.load(Path.of("config.json"));
+        engine = new GameEngine(player, new Random(), cfg);
+        engine.setWaves(ConfigLoader.loadWaves(Path.of("waves_config.json")));
 
         view = new GraphicalView();
         Scene scene = new Scene(view, 800, 800);

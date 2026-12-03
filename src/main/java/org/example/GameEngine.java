@@ -22,19 +22,30 @@ public class GameEngine {
 
     private final Random random;
     private double spawnTimer;
+    static final int SUPER_MAX = 100;
+    private int superCharge;
+    private final GameConfig config;
+    private WavesConfig waves;
+    private int waveIndex;
+    private int spawnedInWave;
 
     public GameEngine(Player player) {
-        this(player, new Random());
+        this(player, new Random(), new GameConfig());
     }
 
     public GameEngine(Player player, Random random) {
+        this(player, random, new GameConfig());
+    }
+
+    public GameEngine(Player player, Random random, GameConfig config) {
         this.player = player;
         this.random = random;
+        this.config = config;
         this.entities = new ArrayList<>();
         this.entities.add(player);
         this.gameOver = false;
     }
-
+    
     public Player getPlayer() {
         return player;
     }
@@ -84,12 +95,14 @@ public class GameEngine {
 
         // Toutes les 2 secondes, un nouvel ennemi apparaît
         spawnTimer += delta;
-        if (spawnTimer >= SPAWN_INTERVAL) {
-            spawnEnemy(random.nextDouble() * 2 * Math.PI);
-            spawnTimer -= SPAWN_INTERVAL;
+        double interval = currentInterval();
+        if (spawnTimer >= interval) {
+            spawnNext();
+            spawnTimer -= interval;
         }
 
         checkCollisions();
+        checkExplosions();
         checkEscapes();
         cleanupEntities();
     }
@@ -147,6 +160,7 @@ public class GameEngine {
                     enemy.takeDamage();
                     if (!enemy.isAlive()) {
                         addScore(enemy.getScorePoints());
+                        superCharge = Math.min(SUPER_MAX, superCharge + config.superChargePerKill);
                     }
                     break;
                 }
@@ -175,5 +189,63 @@ public class GameEngine {
 
     void cleanupEntities() {
         entities.removeIf(e -> !(e instanceof Player) && !e.isAlive());
+    }
+    public int getSuperCharge() {
+        return superCharge;
+    }
+
+    public boolean isSuperReady() {
+        return superCharge >= SUPER_MAX;
+    }
+
+    public void activateSuper() {
+        if (gameOver || !isSuperReady()) {
+            return;
+        }
+        entities.add(new Explosion());
+        superCharge = 0;
+    }
+
+    void checkExplosions() {
+        for (GameEntity a : entities) {
+            if (!(a instanceof Explosion explosion) || !explosion.isAlive()) {
+                continue;
+            }
+            for (GameEntity b : entities) {
+                if (b instanceof Enemy enemy
+                        && enemy.isAlive()
+                        && enemy.getPosition().distanceTo(explosion.getPosition()) <= explosion.getRadius()) {
+                    enemy.die();
+                    addScore(enemy.getScorePoints());
+                }
+            }
+        }
+    }
+
+    public void setWaves(WavesConfig waves) {
+        this.waves = waves;
+    }
+
+    private boolean wavesActive() {
+        return waves != null && waveIndex < waves.waves.size();
+    }
+
+    private double currentInterval() {
+        return wavesActive() ? waves.waves.get(waveIndex).interval : config.spawnInterval;
+    }
+
+    private void spawnNext() {
+        double angle = random.nextDouble() * 2 * Math.PI;
+        if (!wavesActive()) {
+            spawnEnemy(angle);
+            return;
+        }
+        WavesConfig.Wave w = waves.waves.get(waveIndex);
+        entities.add(EnemyFactory.creerEnemy(EnemyType.valueOf(w.type), angle));
+        spawnedInWave++;
+        if (spawnedInWave >= w.count) {
+            waveIndex++;
+            spawnedInWave = 0;
+        }
     }
 }
