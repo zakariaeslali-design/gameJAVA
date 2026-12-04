@@ -52,7 +52,7 @@ public class GraphicalView extends Pane implements GameView {
                 case Player p -> drawPlayer(gc, x, y, pos.angle());
                 case Enemy e -> drawEnemy(gc, x, y, e);
                 case Projectile proj -> drawProjectile(gc, x, y);
-                case Explosion e -> { }
+                case Explosion e -> drawExplosion(gc, e);
             }
         }
 
@@ -88,6 +88,7 @@ public class GraphicalView extends Pane implements GameView {
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font("Monospaced", FontWeight.NORMAL, 16));
         gc.fillText("Arme : " + engine.getWeapon() + " (W pour changer)", 20, 60);
+        drawSuperBar(gc, engine);
 
         if (engine.isGameOver()) {
             gc.setFill(Color.RED);
@@ -161,4 +162,54 @@ public class GraphicalView extends Pane implements GameView {
 
         gc.drawImage(sprite, x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
     }
+
+    private void drawExplosion(GraphicsContext gc, Explosion explosion) {
+        double radius = explosion.getRadius();
+        if (radius <= 0) {
+            return;
+        }
+
+        double progress = Math.min(1.0, radius / Explosion.MAX_RADIUS);
+        double alpha = Math.max(0.0, 1.0 - progress);
+
+        gc.save();
+        // Onde de choc semi-transparente qui s'estompe en grandissant
+        gc.setFill(Color.color(1.0, 0.65, 0.0, alpha * 0.35));
+        gc.fillOval(centerX - radius, centerY - radius, radius * 2, radius * 2);
+
+        // Contour lumineux
+        gc.setStroke(Color.color(1.0, 0.9, 0.2, alpha));
+        gc.setLineWidth(4.0);
+        gc.strokeOval(centerX - radius, centerY - radius, radius * 2, radius * 2);
+        gc.restore();
+    }
+
+    private void drawSuperBar(GraphicsContext gc, GameEngine engine) {
+        double barX = 20;
+        double barY = 75;
+        double barWidth = 200;
+        double barHeight = 16;
+
+        double ratio = Math.min(1.0, (double) engine.getSuperCharge() / GameEngine.SUPER_MAX);
+        boolean ready = engine.isSuperReady();
+
+        gc.setFill(Color.color(0.2, 0.2, 0.2, 0.85));
+        gc.fillRect(barX, barY, barWidth, barHeight);
+
+        gc.setFill(ready ? Color.GOLD : Color.DEEPSKYBLUE);
+        gc.fillRect(barX, barY, barWidth * ratio, barHeight);
+
+        gc.setStroke(ready ? Color.YELLOW : Color.WHITE);
+        gc.setLineWidth(ready ? 2.5 : 1.5);
+        gc.strokeRect(barX, barY, barWidth, barHeight);
+
+        gc.setFill(ready ? Color.GOLD : Color.LIGHTGRAY);
+        gc.setFont(Font.font("Monospaced", ready ? FontWeight.BOLD : FontWeight.NORMAL, 14));
+        String label = ready
+                ? "SUPER PRETE ! (Appuyez sur S)"
+                : String.format("Super : %d%%", engine.getSuperCharge());
+        gc.fillText(label, barX, barY + barHeight + 18);
+    }
+
+
 }

@@ -13,23 +13,27 @@ public class GameController {
         this.engine = engine;
     }
 
-    // Fait tourner le joueur vers la gauche (angle négatif)
     public void moveLeft() {
-        engine.getPlayer().move(-ROTATION_STEP);
+        engine.handleInput(GameCommand.MOVE_LEFT);
     }
 
-    // Fait tourner le joueur vers la droite (angle positif)
     public void moveRight() {
-        engine.getPlayer().move(ROTATION_STEP);
+        engine.handleInput(GameCommand.MOVE_RIGHT);
     }
 
-    // Déclenche un tir du joueur
     public void shoot() {
-        engine.playerShoot();
+        engine.handleInput(GameCommand.SHOOT);
     }
 
-    // Change d'arme (tir simple / tir triple)
     public void switchWeapon() {
-        engine.switchWeapon();
+        engine.handleInput(GameCommand.SWITCH_WEAPON);
+    }
+
+    public void activateSuper() {
+        engine.handleInput(GameCommand.ACTIVATE_SUPER);
+    }
+
+    public static double getRotationStep() {
+        return ROTATION_STEP;
     }
 }
