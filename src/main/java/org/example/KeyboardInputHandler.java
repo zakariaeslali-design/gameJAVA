@@ -21,7 +21,8 @@ public class KeyboardInputHandler implements EventHandler<KeyEvent> {
             case RIGHT -> controller.moveRight();
             case SPACE -> controller.shoot();
             case W -> controller.switchWeapon();
-            default -> { } 
+            case S -> controller.activateSuper();
+            default -> { }
         }
     }
 }
