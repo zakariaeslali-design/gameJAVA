@@ -12,6 +12,7 @@ public class AssetLoader {
     public static final String ENEMY_RAPIDE_SPRITE = "/images/enemy_rapide.png";
     public static final String ENEMY_TANK_SPRITE = "/images/enemy_tank.png";
     public static final String PROJECTILE_SPRITE = "/images/projectile.png";
+    public static final String HEART_SPRITE = "/images/heart.png";
 
     private final Map<String, Image> cache = new HashMap<>();
 
@@ -22,6 +23,7 @@ public class AssetLoader {
         preload(ENEMY_RAPIDE_SPRITE);
         preload(ENEMY_TANK_SPRITE);
         preload(PROJECTILE_SPRITE);
+        preload(HEART_SPRITE);
     }
 
     private void preload(String resourcePath) {
