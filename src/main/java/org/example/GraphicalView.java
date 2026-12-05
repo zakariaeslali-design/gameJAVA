@@ -246,11 +246,19 @@ public class GraphicalView extends Pane implements GameView {
         gc.restore();
     }
 
-    // Cœur dessiné en formes simples (remplaçable par un sprite) ; il clignote avant de disparaître
+    // Cœur ramassable : sprite du cœur, avec la forme simple en secours ; il clignote avant de disparaître
     private void drawDrop(GraphicsContext gc, double x, double y, Drop drop) {
         if (drop.isBlinking() && (drop.getRemainingTicks() / 8) % 2 == 0) {
             return;
         }
+
+        double drawSize = 30.0;
+        Image sprite = assets.getImage(AssetLoader.HEART_SPRITE);
+        if (sprite != null) {
+            gc.drawImage(sprite, x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
+            return;
+        }
+
         double r = 9.0;
         gc.save();
         gc.setFill(Color.CRIMSON);
