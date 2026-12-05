@@ -40,6 +40,20 @@
     </dependencies>
 
     <build>
+        <resources>
+            <!-- Les fichiers de config restent modifiables a la racine du depot, et sont
+                 aussi embarques dans le jar pour que le jeu demarre depuis n'importe quel dossier -->
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>${project.basedir}</directory>
+                <includes>
+                    <include>config.json</include>
+                    <include>waves_config.json</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -48,7 +62,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>org.example.Main</mainClass>
+                            <mainClass>org.example.GameApp</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
