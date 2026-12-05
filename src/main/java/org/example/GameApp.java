@@ -2,6 +2,7 @@ package org.example;
 
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import java.nio.file.Path;
@@ -30,6 +31,10 @@ public class GameApp extends Application {
         GameController controller = new GameController(engine);
         KeyboardInputHandler inputHandler = new KeyboardInputHandler(controller);
         scene.setOnKeyPressed(inputHandler);
+        scene.setOnMouseClicked(e -> controller.click(e.getX(), e.getY()));
+
+        // Le jeu démarre sur l'écran titre
+        engine.setState(new MenuState());
 
         stage.setTitle("Orbit Invasion");
         stage.setScene(scene);
@@ -56,6 +61,11 @@ public class GameApp extends Application {
                 }
 
                 view.render(engine);
+
+                if (engine.isQuitRequested()) {
+                    stop();
+                    Platform.exit();
+                }
             }
         };
         timer.start();

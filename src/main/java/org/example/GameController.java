@@ -33,6 +33,30 @@ public class GameController {
         engine.handleInput(GameCommand.ACTIVATE_SUPER);
     }
 
+    public void startGame() {
+        engine.handleInput(GameCommand.START_GAME);
+    }
+
+    public void replay() {
+        engine.handleInput(GameCommand.REPLAY);
+    }
+
+    public void returnToMenu() {
+        engine.handleInput(GameCommand.RETURN_MENU);
+    }
+
+    public void quit() {
+        engine.handleInput(GameCommand.QUIT);
+    }
+
+    /** Clic de souris en (x, y) : déclenche le bouton touché sur l'écran titre / game over. */
+    public void click(double x, double y) {
+        GameCommand cmd = ScreenButtons.commandAt(engine.getState(), x, y);
+        if (cmd != null) {
+            engine.handleInput(cmd);
+        }
+    }
+
     public static double getRotationStep() {
         return ROTATION_STEP;
     }
