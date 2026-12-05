@@ -7,6 +7,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.TextAlignment;
 
 public class GraphicalView extends Pane implements GameView {
     private final Canvas canvas;
@@ -29,6 +30,11 @@ public class GraphicalView extends Pane implements GameView {
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
         drawBackground(gc);
+
+        if (engine.getState() instanceof MenuState) {
+            drawTitleScreen(gc, engine);
+            return;
+        }
 
         gc.setStroke(Color.DARKGRAY);
         gc.setLineWidth(2);
@@ -53,6 +59,7 @@ public class GraphicalView extends Pane implements GameView {
                 case Enemy e -> drawEnemy(gc, x, y, e);
                 case Projectile proj -> drawProjectile(gc, x, y);
                 case Explosion e -> drawExplosion(gc, e);
+                case Drop d -> drawDrop(gc, x, y, d);
             }
         }
 
@@ -90,11 +97,66 @@ public class GraphicalView extends Pane implements GameView {
         gc.fillText("Arme : " + engine.getWeapon() + " (W pour changer)", 20, 60);
         drawSuperBar(gc, engine);
 
-        if (engine.isGameOver()) {
-            gc.setFill(Color.RED);
-            gc.setFont(Font.font("Monospaced", FontWeight.BOLD, 40));
-            gc.fillText("GAME OVER", centerX - 110, centerY);
+        if (engine.getState() instanceof GameOverState) {
+            drawGameOverScreen(gc, engine);
         }
+    }
+
+    // ===== Écran titre =====
+
+    private void drawTitleScreen(GraphicsContext gc, GameEngine engine) {
+        drawCenteredText(gc, "ORBIT INVASION", 250, Font.font("Monospaced", FontWeight.BOLD, 56), Color.WHITE);
+        drawCenteredText(gc, "Défendez l'orbite contre l'invasion", 300,
+                Font.font("Monospaced", FontWeight.NORMAL, 18), Color.LIGHTGRAY);
+
+        for (ScreenButtons.Button b : ScreenButtons.forState(engine.getState())) {
+            drawButton(gc, b);
+        }
+
+        Font small = Font.font("Monospaced", FontWeight.NORMAL, 15);
+        drawCenteredText(gc, "← → : tourner    Espace : tirer    W : arme    S : super attaque", 620, small, Color.LIGHTGRAY);
+        if (engine.getBestScore() > 0) {
+            drawCenteredText(gc, "Meilleur score : " + engine.getBestScore(), 580,
+                    Font.font("Monospaced", FontWeight.BOLD, 18), Color.GOLD);
+        }
+    }
+
+    // ===== Écran game over (affiché par-dessus la partie figée) =====
+
+    private void drawGameOverScreen(GraphicsContext gc, GameEngine engine) {
+        gc.setFill(Color.color(0, 0, 0, 0.65));
+        gc.fillRect(0, 0, width, height);
+
+        drawCenteredText(gc, "GAME OVER", 260, Font.font("Monospaced", FontWeight.BOLD, 60), Color.RED);
+        Font info = Font.font("Monospaced", FontWeight.BOLD, 24);
+        drawCenteredText(gc, "Score : " + engine.getScore(), 320, info, Color.WHITE);
+        drawCenteredText(gc, "Meilleur score : " + engine.getBestScore(), 355, info, Color.GOLD);
+        if (engine.getScore() > 0 && engine.getScore() >= engine.getBestScore()) {
+            drawCenteredText(gc, "NOUVEAU RECORD !", 390, info, Color.LIMEGREEN);
+        }
+
+        for (ScreenButtons.Button b : ScreenButtons.forState(engine.getState())) {
+            drawButton(gc, b);
+        }
+    }
+
+    private void drawButton(GraphicsContext gc, ScreenButtons.Button b) {
+        gc.setFill(Color.color(0.1, 0.2, 0.4, 0.85));
+        gc.fillRoundRect(b.x(), b.y(), b.width(), b.height(), 12, 12);
+        gc.setStroke(Color.DEEPSKYBLUE);
+        gc.setLineWidth(2);
+        gc.strokeRoundRect(b.x(), b.y(), b.width(), b.height(), 12, 12);
+        drawCenteredText(gc, b.label(), b.y() + b.height() / 2 + 7,
+                Font.font("Monospaced", FontWeight.BOLD, 20), Color.WHITE);
+    }
+
+    private void drawCenteredText(GraphicsContext gc, String text, double y, Font font, Color color) {
+        gc.save();
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setFont(font);
+        gc.setFill(color);
+        gc.fillText(text, centerX, y);
+        gc.restore();
     }
 
     static String formatHudText(int score, int health, boolean gameOver) {
@@ -181,6 +243,23 @@ public class GraphicalView extends Pane implements GameView {
         gc.setStroke(Color.color(1.0, 0.9, 0.2, alpha));
         gc.setLineWidth(4.0);
         gc.strokeOval(centerX - radius, centerY - radius, radius * 2, radius * 2);
+        gc.restore();
+    }
+
+    // Cœur dessiné en formes simples (remplaçable par un sprite) ; il clignote avant de disparaître
+    private void drawDrop(GraphicsContext gc, double x, double y, Drop drop) {
+        if (drop.isBlinking() && (drop.getRemainingTicks() / 8) % 2 == 0) {
+            return;
+        }
+        double r = 9.0;
+        gc.save();
+        gc.setFill(Color.CRIMSON);
+        gc.fillOval(x - r, y - r, r, r);
+        gc.fillOval(x, y - r, r, r);
+        gc.fillPolygon(new double[] {x - r, x + r, x}, new double[] {y - r / 4, y - r / 4, y + r + 3}, 3);
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(1.5);
+        gc.strokeOval(x - r - 3, y - r - 3, 2 * r + 6, 2 * r + 6);
         gc.restore();
     }
 

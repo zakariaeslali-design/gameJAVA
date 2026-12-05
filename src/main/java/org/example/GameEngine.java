@@ -32,6 +32,12 @@ public class GameEngine {
     private int bestScore;
     private boolean quitRequested;
 
+    // Drop cœur : apparition à intervalle aléatoire autour de config.heartInterval
+    static final double PICKUP_ANGLE = 0.12; // écart d'angle (rad) sous lequel le joueur ramasse le cœur
+    private final Random heartRandom = new Random();
+    private double heartTimer;
+    private double nextHeartInterval = -1;
+
     public GameEngine(Player player) {
         this(player, new Random(), new GameConfig());
     }
@@ -105,6 +111,8 @@ public class GameEngine {
             spawnTimer -= interval;
         }
 
+        updateHeartSpawn(delta);
+        checkPickup();
         checkCollisions();
         checkExplosions();
         checkEscapes();
@@ -226,6 +234,56 @@ public class GameEngine {
         }
     }
 
+    // ===== Drop cœur =====
+
+    // Un seul cœur à la fois ; intervalle entre 0,5x et 1,5x heartInterval (tiré au hasard)
+    private void updateHeartSpawn(double delta) {
+        if (config.heartInterval <= 0 || hasHeart()) {
+            return;
+        }
+        if (nextHeartInterval < 0) {
+            nextHeartInterval = config.heartInterval * (0.5 + heartRandom.nextDouble());
+        }
+        heartTimer += delta;
+        if (heartTimer >= nextHeartInterval) {
+            spawnHeart(heartRandom.nextDouble() * 2 * Math.PI);
+            heartTimer = 0.0;
+            nextHeartInterval = -1;
+        }
+    }
+
+    // Crée un cœur sur l'orbite à l'angle donné
+    void spawnHeart(double angle) {
+        entities.add(new Drop(angle));
+    }
+
+    private boolean hasHeart() {
+        for (GameEntity e : entities) {
+            if (e instanceof Drop d && d.isAlive()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Ecart d'angle circulaire (toujours entre 0 et PI) : fonctionne de part et d'autre de 0 / 2PI
+    static double angularDistance(double a, double b) {
+        double diff = Math.abs(a - b) % (2 * Math.PI);
+        return diff > Math.PI ? 2 * Math.PI - diff : diff;
+    }
+
+    // Si le joueur passe sur un cœur : +1 vie (plafonnée au maximum) et le cœur disparaît
+    void checkPickup() {
+        for (GameEntity e : entities) {
+            if (e instanceof Drop drop
+                    && drop.isAlive()
+                    && angularDistance(player.getPosition().angle(), drop.getPosition().angle()) <= PICKUP_ANGLE) {
+                player.heal();
+                drop.collect();
+            }
+        }
+    }
+
     public void setWaves(WavesConfig waves) {
         this.waves = waves;
     }
@@ -288,6 +346,8 @@ public class GameEngine {
         this.score = 0;
         this.superCharge = 0;
         this.spawnTimer = 0.0;
+        this.heartTimer = 0.0;
+        this.nextHeartInterval = -1;
         this.waveIndex = 0;
         this.spawnedInWave = 0;
         this.gameOver = false;
