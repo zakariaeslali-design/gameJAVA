@@ -59,6 +59,7 @@ public class GraphicalView extends Pane implements GameView {
                 case Enemy e -> drawEnemy(gc, x, y, e);
                 case Projectile proj -> drawProjectile(gc, x, y);
                 case Explosion e -> drawExplosion(gc, e);
+                case Drop d -> drawDrop(gc, x, y, d);
             }
         }
 
@@ -242,6 +243,23 @@ public class GraphicalView extends Pane implements GameView {
         gc.setStroke(Color.color(1.0, 0.9, 0.2, alpha));
         gc.setLineWidth(4.0);
         gc.strokeOval(centerX - radius, centerY - radius, radius * 2, radius * 2);
+        gc.restore();
+    }
+
+    // Cœur dessiné en formes simples (remplaçable par un sprite) ; il clignote avant de disparaître
+    private void drawDrop(GraphicsContext gc, double x, double y, Drop drop) {
+        if (drop.isBlinking() && (drop.getRemainingTicks() / 8) % 2 == 0) {
+            return;
+        }
+        double r = 9.0;
+        gc.save();
+        gc.setFill(Color.CRIMSON);
+        gc.fillOval(x - r, y - r, r, r);
+        gc.fillOval(x, y - r, r, r);
+        gc.fillPolygon(new double[] {x - r, x + r, x}, new double[] {y - r / 4, y - r / 4, y + r + 3}, 3);
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(1.5);
+        gc.strokeOval(x - r - 3, y - r - 3, 2 * r + 6, 2 * r + 6);
         gc.restore();
     }
 

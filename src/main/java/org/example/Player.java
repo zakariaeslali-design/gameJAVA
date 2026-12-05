@@ -43,6 +43,19 @@ public final class Player implements GameEntity {
         return health;
     }
 
+    public int getMaxHealth() {
+        return initialHealth;
+    }
+
+    /** Rend une vie, sans dépasser le maximum. Retourne true si une vie a bien été gagnée. */
+    public boolean heal() {
+        if (health <= 0 || health >= initialHealth) {
+            return false;
+        }
+        health++;
+        return true;
+    }
+
     public void reset(double initialAngle) {
         this.position = new PolarPosition(ORBIT_RADIUS, initialAngle);
         this.health = initialHealth;
