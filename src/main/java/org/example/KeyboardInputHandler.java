@@ -24,7 +24,6 @@ public class KeyboardInputHandler implements EventHandler<KeyEvent> {
             case W -> controller.switchWeapon();
             case S -> controller.activateSuper();
             case ENTER -> controller.startGame();
-            case R -> controller.replay();
             case M, ESCAPE -> controller.returnToMenu();
             case Q -> controller.quit();
             default -> { }
